@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizFlow — Claude-Powered Live Quiz App</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f1f5f9; padding: 24px; }
+    .container { max-width: 820px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    h1 { margin: 0; font-size: 1.6rem; color: #38bdf8; }
+    .badge { background: #1e293b; border: 1px solid #334155; padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; color: #94a3b8; }
+    .btn { background: #38bdf8; color: #0f172a; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .btn:hover { background: #7dd3fc; }
+    .btn-secondary { background: #334155; color: #f1f5f9; }
+    .btn-danger { background: #ef4444; color: white; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    .card h2, .card h3 { margin-top: 0; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    input, textarea, select { width: 100%; background: #0f172a; color: #f1f5f9; border: 1px solid #475569; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+    .option-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+    .option-btn { width: 100%; text-align: left; background: #0f172a; color: #f1f5f9; border: 1px solid #475569; padding: 12px; border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+    .option-btn:hover { border-color: #38bdf8; }
+    .option-btn.correct { background: #14532d; border-color: #22c55e; }
+    .option-btn.wrong { background: #7f1d1d; border-color: #ef4444; }
+    .muted { color: #94a3b8; font-size: 0.9rem; }
+    .empty { text-align: center; padding: 40px 20px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>QuizFlow</h1>
+        <div class="muted">Zero AI inside · Built to run on your Claude plan via MCP</div>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <span class="badge">MCP: /mcp</span>
+        <button class="btn" onclick="openCreate()">+ New Quiz</button>
+      </div>
+    </header>
+
+    <div id="view"></div>
+  </div>
+
+  <script>
+    const view = document.getElementById("view");
+
+    async function api(url, opts) {
+      const res = await fetch(url, opts);
+      return res.json();
+    }
+
+    async function loadHome() {
+      const quizzes = await api("/api/quizzes");
+      const params = new URLSearchParams(location.search);
+      if (params.get("quiz")) return openPlay(params.get("quiz"));
+
+      if (!quizzes.length) {
+        view.innerHTML = `
+          <div class="card empty">
+            <h3>No quizzes yet</h3>
+            <p>Ask Claude to create a quiz via MCP, or click <b>+ New Quiz</b> to add one manually.</p>
+          </div>`;
+        return;
+      }
+
+      view.innerHTML = quizzes.map(q => `
+        <div class="card">
+          <h3>${escapeHtml(q.title)}</h3>
+          <p class="muted">${escapeHtml(q.description || "")}</p>
+          <p class="muted">${q.questions.length} question(s) · ID: <code>${q.id}</code></p>
+          <div class="actions">
+            <button class="btn" onclick="openPlay('${q.id}')">Play Quiz</button>
+            <button class="btn btn-secondary" onclick="openEdit('${q.id}')">Edit</button>
+            <button class="btn btn-secondary" onclick="copyShare('${q.id}')">Copy Share Link</button>
+            <button class="btn btn-danger" onclick="deleteQuiz('${q.id}')">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function copyShare(id) {
+      const url = `${location.origin}/?quiz=${id}`;
+      navigator.clipboard.writeText(url);
+      alert("Share link copied!\n" + url);
+    }
+
+    async function deleteQuiz(id) {
+      if (!confirm("Delete this quiz?")) return;
+      await api(`/api/quizzes/${id}`, { method: "DELETE" });
+      loadHome();
+    }
+
+    async function openPlay(id) {
+      const q = await api(`/api/quizzes/${id}`);
+      let idx = 0, score = 0;
+
+      function renderQuestion() {
+        if (idx >= q.questions.length) {
+          view.innerHTML = `
+            <div class="card" style="text-align:center;">
+              <h2>Quiz Complete!</h2>
+              <p style="font-size:1.4rem;">Your Score: <b>${score} / ${q.questions.length}</b></p>
+              <div class="actions" style="justify-content:center;">
+                <button class="btn" onclick="openPlay('${id}')">Try Again</button>
+                <button class="btn btn-secondary" onclick="history.replaceState({},'','/'); loadHome();">Back to All Quizzes</button>
+              </div>
+            </div>`;
+          return;
+        }
+        const item = q.questions[idx];
+        view.innerHTML = `
+          <div class="card">
+            <div class="muted">Question ${idx + 1} of ${q.questions.length} · ${escapeHtml(q.title)}</div>
+            <h2 style="margin-top:8px;">${escapeHtml(item.question)}</h2>
+            <div id="opts">
+              ${item.options.map((o, i) => `<button class="option-btn" data-i="${i}">${escapeHtml(o)}</button>`).join("")}
+            </div>
+            <div class="actions">
+              <button class="btn btn-secondary" onclick="history.replaceState({},'','/'); loadHome();">Back</button>
+            </div>
+          </div>`;
+
+        document.querySelectorAll(".option-btn").forEach(btn => {
+          btn.onclick = () => {
+            const chosen = Number(btn.dataset.i);
+            document.querySelectorAll(".option-btn").forEach((b, i) => {
+              b.disabled = true;
+              if (i === item.answer) b.classList.add("correct");
+              else if (i === chosen) b.classList.add("wrong");
+            });
+            if (chosen === item.answer) score++;
+            setTimeout(() => { idx++; renderQuestion(); }, 900);
+          };
+        });
+      }
+      renderQuestion();
+    }
+
+    function openCreate() {
+      renderEditor({
+        title: "",
+        description: "",
+        questions: [{ question: "", options: ["", "", "", ""], answer: 0 }]
+      }, null);
+    }
+
+    async function openEdit(id) {
+      const q = await api(`/api/quizzes/${id}`);
+      renderEditor(q, id);
+    }
+
+    function renderEditor(data, id) {
+      view.innerHTML = `
+        <div class="card">
+          <h2>${id ? "Edit Quiz" : "Create New Quiz"}</h2>
+          <label class="muted">Title</label>
+          <input id="qTitle" value="${escapeAttr(data.title)}" placeholder="e.g. Python Basics Quiz" />
+          <label class="muted">Description</label>
+          <textarea id="qDesc" rows="2" placeholder="Short description">${escapeHtml(data.description || "")}</textarea>
+          <div id="qList"></div>
+          <div class="actions">
+            <button class="btn btn-secondary" onclick="addQuestionField()">+ Add Question</button>
+            <button class="btn" onclick="saveQuiz('${id || ""}')">Save Quiz</button>
+            <button class="btn btn-secondary" onclick="loadHome()">Cancel</button>
+          </div>
+        </div>`;
+
+      window._draftQuestions = JSON.parse(JSON.stringify(data.questions));
+      drawDraftQuestions();
+    }
+
+    function drawDraftQuestions() {
+      const box = document.getElementById("qList");
+      box.innerHTML = window._draftQuestions.map((item, qi) => `
+        <div class="card" style="background:#0f172a;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <b>Question ${qi + 1}</b>
+            <button class="btn btn-danger" style="padding:4px 10px;" onclick="removeQuestionField(${qi})">Remove</button>
+          </div>
+          <input value="${escapeAttr(item.question)}" placeholder="Question text" onchange="window._draftQuestions[${qi}].question = this.value" style="margin-top:8px;" />
+          ${item.options.map((opt, oi) => `
+            <div class="option-row">
+              <input value="${escapeAttr(opt)}" placeholder="Option ${oi + 1}" onchange="window._draftQuestions[${qi}].options[${oi}] = this.value" style="margin:0;" />
+              <label style="white-space:nowrap; font-size:0.8rem;">
+                <input type="radio" name="ans_${qi}" ${item.answer === oi ? "checked" : ""} onchange="window._draftQuestions[${qi}].answer = ${oi}" style="width:auto;" /> Correct
+              </label>
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+
+    function addQuestionField() {
+      window._draftQuestions.push({ question: "", options: ["", "", "", ""], answer: 0 });
+      drawDraftQuestions();
+    }
+
+    function removeQuestionField(qi) {
+      window._draftQuestions.splice(qi, 1);
+      drawDraftQuestions();
+    }
+
+    async function saveQuiz(id) {
+      const payload = {
+        title: document.getElementById("qTitle").value.trim(),
+        description: document.getElementById("qDesc").value.trim(),
+        questions: window._draftQuestions.map(q => ({
+          question: q.question.trim(),
+          options: q.options.map(o => o.trim()).filter(Boolean),
+          answer: q.answer
+        }))
+      };
+      if (!payload.title || !payload.questions.length) {
+        alert("Please add a title and at least one question.");
+        return;
+      }
+      if (id) {
+        await api(`/api/quizzes/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } else {
+        await api("/api/quizzes", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      }
+      loadHome();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
+
+    loadHome();
+  </script>
+</body>
+</html>
