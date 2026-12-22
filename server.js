@@ -3,6 +3,7 @@ import cors from "cors";
 import Database from "better-sqlite3";
 import crypto from "crypto";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js";
 import { z } from "zod";
 
@@ -65,61 +66,94 @@ app.delete("/api/quizzes/:id", (req, res) => {
   res.json({ deleted: true });
 });
 
-// --- MCP Server (Connects Claude -> QuizFlow) ---
-const mcpServer = new McpServer({
-  name: "QuizFlow",
-  version: "1.0.0",
-});
+// --- Helper to build MCP Server instance ---
+function createMcpServer() {
+  const server = new McpServer({
+    name: "QuizFlow",
+    version: "1.0.0",
+  });
 
-mcpServer.tool(
-  "create_quiz",
-  "Create a new live shareable quiz in QuizFlow",
-  {
-    title: z.string().describe("Quiz title"),
-    description: z.string().optional().describe("Short description"),
-    questions: z.array(
-      z.object({
-        question: z.string(),
-        options: z.array(z.string()).min(2),
-        answer: z.number().describe("Index of correct option (0-based)"),
-      })
-    ),
-  },
-  async ({ title, description = "", questions }) => {
-    const id = crypto.randomBytes(4).toString("hex");
-    db.prepare("INSERT INTO quizzes (id, title, description, questions) VALUES (?, ?, ?, ?)")
-      .run(id, title, description, JSON.stringify(questions));
+  server.tool(
+    "create_quiz",
+    "Create a new live shareable quiz in QuizFlow",
+    {
+      title: z.string().describe("Quiz title"),
+      description: z.string().optional().describe("Short description"),
+      questions: z.array(
+        z.object({
+          question: z.string(),
+          options: z.array(z.string()).min(2),
+          answer: z.number().describe("Index of correct option (0-based)"),
+        })
+      ),
+    },
+    async ({ title, description = "", questions }) => {
+      const id = crypto.randomBytes(4).toString("hex");
+      db.prepare("INSERT INTO quizzes (id, title, description, questions) VALUES (?, ?, ?, ?)")
+        .run(id, title, description, JSON.stringify(questions));
+      return {
+        content: [
+          {
+            type: "text",
+            text: `Quiz "${title}" created! ID: ${id}. Open QuizFlow to view, edit, or share it.`,
+          },
+        ],
+      };
+    }
+  );
+
+  server.tool("list_quizzes", "List all quizzes saved in QuizFlow", {}, async () => {
+    const rows = db.prepare("SELECT id, title, description FROM quizzes ORDER BY created_at DESC").all();
     return {
-      content: [
-        {
-          type: "text",
-          text: `Quiz "${title}" created! ID: ${id}. Open QuizFlow to view, edit, or share it.`,
-        },
-      ],
+      content: [{ type: "text", text: JSON.stringify(rows, null, 2) }],
     };
-  }
-);
+  });
 
-mcpServer.tool("list_quizzes", "List all quizzes saved in QuizFlow", {}, async () => {
-  const rows = db.prepare("SELECT id, title, description FROM quizzes ORDER BY created_at DESC").all();
-  return {
-    content: [{ type: "text", text: JSON.stringify(rows, null, 2) }],
-  };
+  return server;
+}
+
+// --- Streamable HTTP MCP Endpoint (POST /mcp) — Used by Claude.ai ---
+app.post("/mcp", async (req, res) => {
+  try {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: undefined, // Stateless mode — works seamlessly on Render
+    });
+    res.on("close", () => {
+      transport.close();
+      server.close();
+    });
+    await server.connect(transport);
+    await transport.handleRequest(req, res, req.body);
+  } catch (err) {
+    console.error("MCP POST error:", err);
+    if (!res.headersSent) {
+      res.status(500).json({
+        jsonrpc: "2.0",
+        error: { code: -32603, message: "Internal server error" },
+        id: null,
+      });
+    }
+  }
 });
 
-// SSE Transport endpoints for Claude MCP connection
+// --- Legacy SSE Transport Endpoints (GET /mcp & POST /messages) ---
 const transports = {};
 app.get("/mcp", async (req, res) => {
+  const server = createMcpServer();
   const transport = new SSEServerTransport("/messages", res);
   transports[transport.sessionId] = transport;
-  res.on("close", () => delete transports[transport.sessionId]);
-  await mcpServer.connect(transport);
+  res.on("close", () => {
+    delete transports[transport.sessionId];
+    server.close();
+  });
+  await server.connect(transport);
 });
 
 app.post("/messages", async (req, res) => {
   const transport = transports[req.query.sessionId];
   if (transport) {
-    await transport.handlePostMessage(req, res);
+    await transport.handlePostMessage(req, res, req.body);
   } else {
     res.status(400).send("Session not found");
   }
