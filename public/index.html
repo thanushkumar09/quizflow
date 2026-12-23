@@ -3,68 +3,224 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuizFlow — Built for Volopay</title>
+  <title>QuizFlow</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: #f5f3ff; color: #1e1b4b; padding: 32px 20px; line-height: 1.5; }
-    .container { max-width: 820px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; padding: 18px 22px; background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #5b3fe6 100%); border-radius: 16px; color: #ffffff; flex-wrap: wrap; gap: 14px; box-shadow: 0 10px 25px rgba(49, 46, 129, 0.18); }
-    .brand { display: flex; align-items: center; gap: 14px; }
-    .logo-mark { width: 44px; height: 44px; border-radius: 12px; background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    h1 { margin: 0; font-size: 1.55rem; font-weight: 800; color: #ffffff; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .collab { font-size: 0.72rem; font-weight: 600; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.28); padding: 3px 9px; border-radius: 999px; letter-spacing: 0.02em; text-transform: uppercase; }
-    .header-sub { color: rgba(255, 255, 255, 0.8); font-size: 0.85rem; margin-top: 2px; }
-    .badge { background: rgba(255, 255, 255, 0.15); border: 1px solid rgba(255, 255, 255, 0.3); padding: 7px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; color: #ffffff; }
-    .btn { background: #5b3fe6; color: #ffffff; border: none; padding: 10px 16px; border-radius: 9px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: background 0.15s ease, transform 0.1s ease; }
-    .btn:hover { background: #4c32cc; }
-    .btn-header { background: #ffffff; color: #1e1b4b; }
-    .btn-header:hover { background: #eef2ff; }
-    .btn-secondary { background: #eef2ff; color: #312e81; border: 1px solid #c7d2fe; }
-    .btn-secondary:hover { background: #e0e7ff; }
-    .btn-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-    .btn-danger:hover { background: #fee2e2; }
-    .card { background: #ffffff; border: 1px solid #e0e7ff; border-radius: 14px; padding: 24px; margin-bottom: 16px; box-shadow: 0 2px 10px rgba(49, 46, 129, 0.05); }
-    .sub-card { background: #f8f7ff; border: 1px solid #e0e7ff; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
-    .card h2, .card h3 { margin-top: 0; color: #1e1b4b; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-    input, textarea, select { width: 100%; background: #ffffff; color: #1e1b4b; border: 1px solid #c7d2fe; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.95rem; }
-    input:focus, textarea:focus, select:focus { outline: none; border-color: #5b3fe6; box-shadow: 0 0 0 3px rgba(91, 63, 230, 0.14); }
-    .option-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-    .option-btn { width: 100%; text-align: left; background: #ffffff; color: #1e1b4b; border: 1px solid #c7d2fe; padding: 12px 14px; border-radius: 9px; margin-bottom: 8px; cursor: pointer; font-size: 0.95rem; font-weight: 500; transition: border-color 0.15s ease, background 0.15s ease; }
-    .option-btn:hover { border-color: #5b3fe6; background: #f5f3ff; }
-    .option-btn.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
-    .option-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
-    .muted { color: #64748b; font-size: 0.9rem; }
-    code { background: #eef2ff; padding: 2px 6px; border-radius: 5px; font-size: 0.85em; color: #4338ca; }
-    .empty { text-align: center; padding: 48px 20px; color: #475569; }
-    .empty h3 { color: #1e1b4b; margin-bottom: 6px; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f9fafb;
+      color: #111827;
+      line-height: 1.5;
+    }
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .topbar-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      background: #111827;
+      color: #ffffff;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .brand-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 0.8rem;
+      color: #6b7280;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+    .page-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+    }
+    .page-head h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+    .count {
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+    .btn {
+      background: #111827;
+      color: #ffffff;
+      border: 1px solid #111827;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: #1f2937; }
+    .btn-secondary {
+      background: #ffffff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+    }
+    .btn-secondary:hover { background: #f3f4f6; }
+    .btn-danger {
+      background: #ffffff;
+      color: #b91c1c;
+      border: 1px solid #e5e7eb;
+    }
+    .btn-danger:hover { background: #fef2f2; border-color: #fecaca; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 12px;
+    }
+    .sub-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card h2, .card h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #111827;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #374151;
+      margin-bottom: 4px;
+    }
+    input, textarea, select {
+      width: 100%;
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #4f46e5;
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.12);
+    }
+    .option-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      padding: 11px 14px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .option-btn:hover { background: #f9fafb; border-color: #9ca3af; }
+    .option-btn.correct { background: #f0fdf4; border-color: #16a34a; color: #166534; }
+    .option-btn.wrong { background: #fef2f2; border-color: #dc2626; color: #991b1b; }
+    .muted { color: #6b7280; font-size: 0.875rem; margin: 0 0 6px; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #f3f4f6;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      color: #374151;
+    }
+    .empty {
+      padding: 36px 20px;
+      text-align: center;
+    }
+    .empty h3 { margin-bottom: 6px; }
+    .empty p { margin: 0; color: #6b7280; font-size: 0.9rem; }
+    .mcp-note {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+      font-size: 0.82rem;
+      color: #6b7280;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <!-- Custom Volopay-style V emblem mark -->
-        <div class="logo-mark">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M4 5L12 19L20 5H16.2L12 12.6L7.8 5H4Z" fill="#FFFFFF"/>
-            <circle cx="12" cy="5.5" r="2" fill="#A5B4FC"/>
-          </svg>
-        </div>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <div class="brand-icon">Q</div>
         <div>
-          <h1>QuizFlow <span class="collab">Volopay Edition</span></h1>
-          <div class="header-sub">Zero AI inside · Runs on your Claude plan via MCP</div>
+          <div class="brand-name">QuizFlow</div>
+          <div class="brand-sub">Simple live quizzes connected to Claude</div>
         </div>
-      </div>
-      <div style="display:flex; gap:10px; align-items:center;">
-        <span class="badge">MCP: /mcp</span>
-        <button class="btn btn-header" onclick="openCreate()">+ New Quiz</button>
-      </div>
-    </header>
-    <div id="view"></div>
+      </a>
+      <button class="btn" onclick="openCreate()">+ New quiz</button>
+    </div>
   </div>
+
+  <div class="container">
+    <div id="view"></div>
+    <div class="mcp-note">
+      <span>MCP endpoint: <code id="mcpUrl">/mcp</code></span>
+      <span>Built for Volopay assignment</span>
+    </div>
+  </div>
+
   <script>
     const view = document.getElementById("view");
+    document.getElementById("mcpUrl").textContent = location.origin + "/mcp";
 
     async function api(url, opts) {
       const res = await fetch(url, opts);
@@ -79,19 +235,24 @@
         view.innerHTML = `
           <div class="card empty">
             <h3>No quizzes yet</h3>
-            <p>Ask Claude to create a quiz via MCP, or click <b>+ New Quiz</b> to add one manually.</p>
+            <p>Create one from Claude using the MCP endpoint below, or click <b>+ New quiz</b>.</p>
           </div>`;
         return;
       }
-      view.innerHTML = quizzes.map(q => `
+      view.innerHTML = `
+        <div class="page-head">
+          <h2>All quizzes</h2>
+          <span class="count">${quizzes.length} total</span>
+        </div>
+      ` + quizzes.map(q => `
         <div class="card">
           <h3>${escapeHtml(q.title)}</h3>
-          <p class="muted">${escapeHtml(q.description || "")}</p>
-          <p class="muted">${q.questions.length} question(s) · ID: <code>${q.id}</code></p>
+          ${q.description ? `<p class="muted">${escapeHtml(q.description)}</p>` : ""}
+          <p class="muted">${q.questions.length} ${q.questions.length === 1 ? "question" : "questions"} | ID: <code>${q.id}</code></p>
           <div class="actions">
-            <button class="btn" onclick="openPlay('${q.id}')">Play Quiz</button>
+            <button class="btn" onclick="openPlay('${q.id}')">Play</button>
             <button class="btn btn-secondary" onclick="openEdit('${q.id}')">Edit</button>
-            <button class="btn btn-secondary" onclick="copyShare('${q.id}')">Copy Share Link</button>
+            <button class="btn btn-secondary" onclick="copyShare('${q.id}')">Copy link</button>
             <button class="btn btn-danger" onclick="deleteQuiz('${q.id}')">Delete</button>
           </div>
         </div>
@@ -101,7 +262,7 @@
     function copyShare(id) {
       const url = `${location.origin}/?quiz=${id}`;
       navigator.clipboard.writeText(url);
-      alert("Share link copied!\n" + url);
+      alert("Share link copied:\n" + url);
     }
 
     async function deleteQuiz(id) {
@@ -117,12 +278,13 @@
       function renderQuestion() {
         if (idx >= q.questions.length) {
           view.innerHTML = `
-            <div class="card" style="text-align:center;">
-              <h2>Quiz Complete!</h2>
-              <p style="font-size:1.4rem;">Your Score: <b>${score} / ${q.questions.length}</b></p>
-              <div class="actions" style="justify-content:center;">
-                <button class="btn" onclick="openPlay('${id}')">Try Again</button>
-                <button class="btn btn-secondary" onclick="history.replaceState({},'','/'); loadHome();">Back to All Quizzes</button>
+            <div class="card">
+              <h2>Done!</h2>
+              <p class="muted">${escapeHtml(q.title)}</p>
+              <p style="font-size:1.25rem; margin:14px 0;">Score: <b>${score} / ${q.questions.length}</b></p>
+              <div class="actions">
+                <button class="btn" onclick="openPlay('${id}')">Try again</button>
+                <button class="btn btn-secondary" onclick="history.replaceState({},'','/'); loadHome();">Back to quizzes</button>
               </div>
             </div>`;
           return;
@@ -130,8 +292,8 @@
         const item = q.questions[idx];
         view.innerHTML = `
           <div class="card">
-            <div class="muted">Question ${idx + 1} of ${q.questions.length} · ${escapeHtml(q.title)}</div>
-            <h2 style="margin-top:8px;">${escapeHtml(item.question)}</h2>
+            <p class="muted">Question ${idx + 1} of ${q.questions.length} — ${escapeHtml(q.title)}</p>
+            <h2 style="margin:6px 0 14px;">${escapeHtml(item.question)}</h2>
             <div id="opts">
               ${item.options.map((o, i) => `<button class="option-btn" data-i="${i}">${escapeHtml(o)}</button>`).join("")}
             </div>
@@ -168,15 +330,15 @@
     function renderEditor(data, id) {
       view.innerHTML = `
         <div class="card">
-          <h2>${id ? "Edit Quiz" : "Create New Quiz"}</h2>
-          <label class="muted">Title</label>
+          <h2 style="margin-bottom:14px;">${id ? "Edit quiz" : "New quiz"}</h2>
+          <label>Title</label>
           <input id="qTitle" value="${escapeAttr(data.title)}" placeholder="e.g. Python Basics Quiz" />
-          <label class="muted">Description</label>
-          <textarea id="qDesc" rows="2" placeholder="Short description">${escapeHtml(data.description || "")}</textarea>
+          <label>Description</label>
+          <textarea id="qDesc" rows="2" placeholder="Optional short description">${escapeHtml(data.description || "")}</textarea>
           <div id="qList"></div>
           <div class="actions">
-            <button class="btn btn-secondary" onclick="addQuestionField()">+ Add Question</button>
-            <button class="btn" onclick="saveQuiz('${id || ""}')">Save Quiz</button>
+            <button class="btn btn-secondary" onclick="addQuestionField()">+ Add question</button>
+            <button class="btn" onclick="saveQuiz('${id || ""}')">Save quiz</button>
             <button class="btn btn-secondary" onclick="loadHome()">Cancel</button>
           </div>
         </div>`;
@@ -188,16 +350,16 @@
       const box = document.getElementById("qList");
       box.innerHTML = window._draftQuestions.map((item, qi) => `
         <div class="sub-card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <b>Question ${qi + 1}</b>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:0.9rem;">Question ${qi + 1}</strong>
             <button class="btn btn-danger" style="padding:4px 10px; font-size:0.8rem;" onclick="removeQuestionField(${qi})">Remove</button>
           </div>
-          <input value="${escapeAttr(item.question)}" placeholder="Question text" onchange="window._draftQuestions[${qi}].question = this.value" style="margin-top:8px;" />
+          <input value="${escapeAttr(item.question)}" placeholder="Question text" onchange="window._draftQuestions[${qi}].question = this.value" />
           ${item.options.map((opt, oi) => `
             <div class="option-row">
               <input value="${escapeAttr(opt)}" placeholder="Option ${oi + 1}" onchange="window._draftQuestions[${qi}].options[${oi}] = this.value" style="margin:0;" />
-              <label style="white-space:nowrap; font-size:0.8rem; color:#475569;">
-                <input type="radio" name="ans_${qi}" ${item.answer === oi ? "checked" : ""} onchange="window._draftQuestions[${qi}].answer = ${oi}" style="width:auto; margin:0 4px 0 0;" /> Correct
+              <label style="white-space:nowrap; font-size:0.8rem; margin:0; display:flex; align-items:center; gap:4px; color:#4b5563;">
+                <input type="radio" name="ans_${qi}" ${item.answer === oi ? "checked" : ""} onchange="window._draftQuestions[${qi}].answer = ${oi}" style="width:auto; margin:0;" /> Correct
               </label>
             </div>
           `).join("")}
