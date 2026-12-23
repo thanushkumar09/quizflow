@@ -5,45 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>QuizFlow — Claude-Powered Live Quiz App</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #0f172a; color: #f1f5f9; padding: 24px; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #f8fafc; color: #0f172a; padding: 32px 20px; line-height: 1.5; }
     .container { max-width: 820px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
-    h1 { margin: 0; font-size: 1.6rem; color: #38bdf8; }
-    .badge { background: #1e293b; border: 1px solid #334155; padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; color: #94a3b8; }
-    .btn { background: #38bdf8; color: #0f172a; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    .btn:hover { background: #7dd3fc; }
-    .btn-secondary { background: #334155; color: #f1f5f9; }
-    .btn-danger { background: #ef4444; color: white; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-    .card h2, .card h3 { margin-top: 0; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    input, textarea, select { width: 100%; background: #0f172a; color: #f1f5f9; border: 1px solid #475569; border-radius: 8px; padding: 10px; margin-bottom: 10px; }
-    .option-row { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
-    .option-btn { width: 100%; text-align: left; background: #0f172a; color: #f1f5f9; border: 1px solid #475569; padding: 12px; border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
-    .option-btn:hover { border-color: #38bdf8; }
-    .option-btn.correct { background: #14532d; border-color: #22c55e; }
-    .option-btn.wrong { background: #7f1d1d; border-color: #ef4444; }
-    .muted { color: #94a3b8; font-size: 0.9rem; }
-    .empty { text-align: center; padding: 40px 20px; color: #94a3b8; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; gap: 12px; }
+    h1 { margin: 0; font-size: 1.7rem; font-weight: 800; color: #0f172a; letter-spacing: -0.02em; }
+    h1 span { color: #2563eb; }
+    .badge { background: #eff6ff; border: 1px solid #bfdbfe; padding: 6px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; color: #1d4ed8; }
+    .btn { background: #2563eb; color: #ffffff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: background 0.15s ease; }
+    .btn:hover { background: #1d4ed8; }
+    .btn-secondary { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-danger { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+    .btn-danger:hover { background: #fee2e2; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px; margin-bottom: 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+    .sub-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 12px; }
+    .card h2, .card h3 { margin-top: 0; color: #0f172a; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    input, textarea, select { width: 100%; background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.95rem; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+    .option-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+    .option-btn { width: 100%; text-align: left; background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; padding: 12px 14px; border-radius: 8px; margin-bottom: 8px; cursor: pointer; font-size: 0.95rem; font-weight: 500; transition: border-color 0.15s ease, background 0.15s ease; }
+    .option-btn:hover { border-color: #2563eb; background: #f8fafc; }
+    .option-btn.correct { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+    .option-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+    .muted { color: #64748b; font-size: 0.9rem; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; font-size: 0.85em; color: #334155; }
+    .empty { text-align: center; padding: 48px 20px; color: #64748b; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <div>
-        <h1>QuizFlow</h1>
-        <div class="muted">Zero AI inside · Built to run on your Claude plan via MCP</div>
+        <h1>Quiz<span>Flow</span></h1>
+        <div class="muted">Zero AI inside · Runs on your Claude plan via MCP · Built for Volopay Demo</div>
       </div>
       <div style="display:flex; gap:10px; align-items:center;">
         <span class="badge">MCP: /mcp</span>
         <button class="btn" onclick="openCreate()">+ New Quiz</button>
       </div>
     </header>
-
     <div id="view"></div>
   </div>
-
   <script>
     const view = document.getElementById("view");
 
@@ -56,7 +60,6 @@
       const quizzes = await api("/api/quizzes");
       const params = new URLSearchParams(location.search);
       if (params.get("quiz")) return openPlay(params.get("quiz"));
-
       if (!quizzes.length) {
         view.innerHTML = `
           <div class="card empty">
@@ -65,7 +68,6 @@
           </div>`;
         return;
       }
-
       view.innerHTML = quizzes.map(q => `
         <div class="card">
           <h3>${escapeHtml(q.title)}</h3>
@@ -122,7 +124,6 @@
               <button class="btn btn-secondary" onclick="history.replaceState({},'','/'); loadHome();">Back</button>
             </div>
           </div>`;
-
         document.querySelectorAll(".option-btn").forEach(btn => {
           btn.onclick = () => {
             const chosen = Number(btn.dataset.i);
@@ -136,15 +137,12 @@
           };
         });
       }
+
       renderQuestion();
     }
 
     function openCreate() {
-      renderEditor({
-        title: "",
-        description: "",
-        questions: [{ question: "", options: ["", "", "", ""], answer: 0 }]
-      }, null);
+      renderEditor({ title: "", description: "", questions: [{ question: "", options: ["", "", "", ""], answer: 0 }] }, null);
     }
 
     async function openEdit(id) {
@@ -167,7 +165,6 @@
             <button class="btn btn-secondary" onclick="loadHome()">Cancel</button>
           </div>
         </div>`;
-
       window._draftQuestions = JSON.parse(JSON.stringify(data.questions));
       drawDraftQuestions();
     }
@@ -175,17 +172,17 @@
     function drawDraftQuestions() {
       const box = document.getElementById("qList");
       box.innerHTML = window._draftQuestions.map((item, qi) => `
-        <div class="card" style="background:#0f172a;">
+        <div class="sub-card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <b>Question ${qi + 1}</b>
-            <button class="btn btn-danger" style="padding:4px 10px;" onclick="removeQuestionField(${qi})">Remove</button>
+            <button class="btn btn-danger" style="padding:4px 10px; font-size:0.8rem;" onclick="removeQuestionField(${qi})">Remove</button>
           </div>
           <input value="${escapeAttr(item.question)}" placeholder="Question text" onchange="window._draftQuestions[${qi}].question = this.value" style="margin-top:8px;" />
           ${item.options.map((opt, oi) => `
             <div class="option-row">
               <input value="${escapeAttr(opt)}" placeholder="Option ${oi + 1}" onchange="window._draftQuestions[${qi}].options[${oi}] = this.value" style="margin:0;" />
-              <label style="white-space:nowrap; font-size:0.8rem;">
-                <input type="radio" name="ans_${qi}" ${item.answer === oi ? "checked" : ""} onchange="window._draftQuestions[${qi}].answer = ${oi}" style="width:auto;" /> Correct
+              <label style="white-space:nowrap; font-size:0.8rem; color:#475569;">
+                <input type="radio" name="ans_${qi}" ${item.answer === oi ? "checked" : ""} onchange="window._draftQuestions[${qi}].answer = ${oi}" style="width:auto; margin:0 4px 0 0;" /> Correct
               </label>
             </div>
           `).join("")}
@@ -218,17 +215,9 @@
         return;
       }
       if (id) {
-        await api(`/api/quizzes/${id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
+        await api(`/api/quizzes/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       } else {
-        await api("/api/quizzes", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
+        await api("/api/quizzes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
       }
       loadHome();
     }
@@ -236,6 +225,7 @@
     function escapeHtml(s) {
       return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
+
     function escapeAttr(s) { return escapeHtml(s); }
 
     loadHome();
